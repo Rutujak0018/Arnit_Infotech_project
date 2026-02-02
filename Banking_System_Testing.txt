@@ -1,0 +1,37 @@
+This document contains the Test.java file used to verify whether banking system functions return
+correct values by comparing expected and actual outputs.
+public class Test {
+public static void main(String[] args) {
+Bank bank = new Bank();
+Account acc1 = bank.createAccount("Rutuja", 5000);
+Account acc2 = bank.createAccount("Amit", 3000);
+// Test Deposit
+acc1.deposit(1000);
+assertEquals(6000, acc1.getBalance(), "Deposit Test");
+// Test Withdraw
+acc1.withdraw(2000);
+assertEquals(4000, acc1.getBalance(), "Withdraw Test");
+// Test Fund Transfer
+boolean transferStatus = bank.transferFunds(acc1.getAccountNumber(),
+acc2.getAccountNumber(), 1000);
+assertEquals(true, transferStatus, "Transfer Status Test");
+assertEquals(3000, acc1.getBalance(), "Sender Balance Test");
+assertEquals(4000, acc2.getBalance(), "Receiver Balance Test");
+System.out.println("All tests completed.");
+}
+static void assertEquals(double expected, double actual, String testName) {
+if (expected == actual) {
+System.out.println(testName + " PASSED");
+} else {
+System.out.println(testName + " FAILED | Expected: "
++ expected + " Actual: " + actual);
+}
+}
+static void assertEquals(boolean expected, boolean actual, String testName) {
+if (expected == actual) {
+System.out.println(testName + " PASSED");
+} else {
+System.out.println(testName + " FAILED");
+}
+}
+}

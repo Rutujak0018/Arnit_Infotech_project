@@ -1,0 +1,121 @@
+Banking Operations Simulation – Java
+Development
+Overview
+This document contains a Java-based implementation of a simple banking system that supports
+account creation, fund transfer, and transaction history. The code follows object-oriented principles
+and standard Java coding conventions.
+Java Source Code
+import java.util.*;
+// Transaction class
+class Transaction {
+private static int counter = 1;
+private int transactionId;
+private String type;
+private double amount;
+private Date date;
+public Transaction(String type, double amount) {
+this.transactionId = counter++;
+this.type = type;
+this.amount = amount;
+this.date = new Date();
+}
+public String toString() {
+return "TxnID: " + transactionId +
+", Type: " + type +
+", Amount: " + amount +
+", Date: " + date;
+}
+}
+// Base Account class
+class Account {
+protected int accountNumber;
+protected String holderName;
+protected double balance;
+protected List<Transaction> transactions;
+public Account(int accountNumber, String holderName, double balance) {
+this.accountNumber = accountNumber;
+this.holderName = holderName;
+this.balance = balance;
+this.transactions = new ArrayList<>();
+}
+public void deposit(double amount) {
+if (amount > 0) {
+balance += amount;
+transactions.add(new Transaction("Deposit", amount));
+}
+}
+public boolean withdraw(double amount) {
+if (amount > 0 && balance >= amount) {
+balance -= amount;
+transactions.add(new Transaction("Withdraw", amount));
+return true;
+}
+return false;
+}
+public void printTransactions() {
+for (Transaction t : transactions) {
+System.out.println(t);
+}
+}
+public double getBalance() {
+return balance;
+}
+public int getAccountNumber() {
+return accountNumber;
+}
+}
+// Derived SavingsAccount class
+class SavingsAccount extends Account {
+private static final double MIN_BALANCE = 500.0;
+public SavingsAccount(int accountNumber, String holderName, double balance) {
+super(accountNumber, holderName, balance);
+}
+@Override
+public boolean withdraw(double amount) {
+if (balance - amount >= MIN_BALANCE) {
+return super.withdraw(amount);
+}
+return false;
+}
+}
+// Bank class
+class Bank {
+private Map<Integer, Account> accounts = new HashMap<>();
+private int nextAccountNumber = 1001;
+public Account createAccount(String name, double initialBalance) {
+Account acc = new SavingsAccount(nextAccountNumber++, name, initialBalance);
+accounts.put(acc.getAccountNumber(), acc);
+return acc;
+}
+public boolean transfer(int fromAcc, int toAcc, double amount) {
+Account sender = accounts.get(fromAcc);
+Account receiver = accounts.get(toAcc);
+if (sender != null && receiver != null && sender.withdraw(amount)) {
+receiver.deposit(amount);
+return true;
+}
+return false;
+}
+public Account getAccount(int accNo) {
+return accounts.get(accNo);
+}
+}
+// Main class
+public class BankingSystem {
+public static void main(String[] args) {
+Bank bank = new Bank();
+Account a1 = bank.createAccount("Amit", 5000);
+Account a2 = bank.createAccount("Neha", 3000);
+bank.transfer(a1.getAccountNumber(), a2.getAccountNumber(), 1000);
+System.out.println("Transaction History for Account " + a1.getAccountNumber());
+a1.printTransactions();
+System.out.println("Transaction History for Account " + a2.getAccountNumber());
+a2.printTransactions();
+}
+}
+Best Practices Followed
+• Proper class separation and encapsulation
+• Meaningful variable and method names
+• Use of inheritance and method overriding
+• Use of collections (List, Map)
+• Follows Java naming conventions
